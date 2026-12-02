@@ -146,7 +146,7 @@
 
 			<div id="game-interface">
 				<canvas id="canvas" width="780" height="415">
-					The game board. Move with Z Q S D, W A S D or the arrow keys.
+					The game board. Move with Z Q S D, W A S D, the arrow keys or the on-screen pad.
 				</canvas>
 				<p class="flex" id="end-game-popup" role="status" hidden></p>
 			</div>
@@ -158,6 +158,12 @@
 					<b>Q</b> / <b>A</b> / <b>←</b> : move left <br />
 					<b>D</b> / <b>→</b> : move right <br />
 				</p>
+				<div id="touch-pad" role="group" aria-label="Move">
+					<button type="button" class="pad-button" data-direction="up" aria-label="Move up">▲</button>
+					<button type="button" class="pad-button" data-direction="left" aria-label="Move left">◀</button>
+					<button type="button" class="pad-button" data-direction="right" aria-label="Move right">▶</button>
+					<button type="button" class="pad-button" data-direction="down" aria-label="Move down">▼</button>
+				</div>
 				<img
 					id="gif-reaction"
 					src="./images/reactions-gif/gif-you-got-this.gif"

@@ -31,21 +31,28 @@ body p {
    box-sizing: border-box;
 }
 
+:root {
+   /* Size of the board's frame: 5mm on desktop, thinner on small screens. */
+   --frame: 5mm;
+   --board-ratio: 780 / 415;
+}
+
 .flex {
    display: flex;
    align-items: center;
 }
 
 html {
-   height: 100vh;
+   min-height: 100%;
+   -webkit-text-size-adjust: 100%;
+   text-size-adjust: 100%;
 }
 
 body {
-   width: 820px;
-   height: fit-content;
-   margin: auto;
-   margin-top: 10px;
-   overflow: hidden;
+   width: 100%;
+   max-width: 820px;
+   margin: 10px auto 0;
+   overflow-x: hidden;
    background: linear-gradient(
       0deg,
       rgba(134, 34, 195, 1) 0%,
@@ -55,12 +62,17 @@ body {
    border-radius: 30px 30px 0px 0px;
 }
 
+img {
+   max-width: 100%;
+}
+
 .button {
    background-color: green;
    border: none;
    box-shadow: rgba(0, 0, 0, 0.685) 3px 3px;
    cursor: pointer;
    font-family: 'Shadows Into Light', cursive;
+   touch-action: manipulation; /* no double-tap zoom delay on mobile */
 }
 
 .button:hover {
@@ -82,14 +94,13 @@ a:focus-visible {
 /* LANDING PAGE DISPLAYS */
 
 body.cleaned {
-   height: 100vh;
-   width: 700px;
+   min-height: 100vh;
+   min-height: 100dvh;
+   max-width: 700px;
    border: none;
-   overflow: hidden;
 }
 
 #landing-page-instructions {
-   /* DISPLAY NONE AU DEMARRAGE DU JEU */
    flex-direction: column;
    justify-content: center;
    padding: 20px;
@@ -98,17 +109,20 @@ body.cleaned {
 }
 
 #landing-title {
-   font-size: 70px;
+   font-size: clamp(40px, 11vw, 70px);
+   line-height: 1.1;
+   text-align: center;
    color: rgb(99, 235, 32);
    text-shadow: rgb(98, 0, 255) 2px 2px;
 }
 
 input#landing-player-name {
    width: 300px;
-   height: 30px;
+   max-width: 100%;
+   height: 36px;
    margin: 10px 0px 20px;
    text-align: center;
-   font-size: 20px;
+   font-size: 20px; /* 16px or more: iOS does not zoom into the field */
 }
 
 #landing-page-instructions p {
@@ -123,13 +137,24 @@ input#landing-player-name {
 }
 
 #landing-picture {
-   height: 150px;
+   height: auto;
+   max-height: 150px;
    margin: 20px;
    border: rgb(193, 223, 197) 10px solid;
 }
 
 #landing-levels {
+   flex-wrap: wrap;
    justify-content: center;
+   gap: 16px 40px;
+   margin-bottom: 35px;
+}
+
+#landing-levels .button {
+   min-height: 44px;
+   padding: 5px 10px;
+   color: rgb(40, 10, 59);
+   font-size: 20px;
 }
 
 #landing-levels .button[aria-pressed='true'] {
@@ -139,12 +164,6 @@ input#landing-player-name {
 
 #start-error {
    color: rgb(255, 120, 120);
-}
-#landing-levels .button {
-   margin: 0px 20px 35px;
-   padding: 5px 10px;
-   color: rgb(40, 10, 59);
-   font-size: 20px;
 }
 
 #landing-button-ok {
@@ -168,18 +187,16 @@ input#landing-player-name {
 }
 
 #header-main h1 {
-   height: 6vh;
-   line-height: 6vh;
    width: 100%;
+   line-height: 1.2;
    text-align: center;
    color: rgb(99, 235, 32);
    text-shadow: rgb(98, 0, 255) 2px 2px;
-   font-size: 50px;
+   font-size: clamp(30px, 8vw, 50px);
 }
 
 #game-talks,
 #game-gifs {
-   height: 140px;
    padding: 5px 5px;
    background: radial-gradient(
       circle,
@@ -189,10 +206,14 @@ input#landing-player-name {
 }
 
 #game-talks {
+   height: 140px;
    justify-content: space-between;
+   gap: 6px;
 }
+
 #game-talks .picture {
    height: 100%;
+   flex-shrink: 0;
    box-shadow: indigo 1px 1px 2px;
    border-radius: 3px;
    border: whitesmoke 4px solid;
@@ -200,29 +221,26 @@ input#landing-player-name {
    background-color: whitesmoke;
 }
 
-#player-talks .talks-box {
-   border: white 1px solid;
-   height: 100px;
-   justify-content: flex-start;
-   flex-direction: row;
-   align-items: center;
-   width: 350px;
+.talks-box {
+   height: 100%;
+   min-width: 0;
+   flex: 1 1 0;
+   gap: 4px;
 }
 
-#bot-talks .talks-box {
-   border: white 1px solid;
-   height: 100px;
+#player-talks {
+   justify-content: flex-start;
+}
+
+#bot-talks {
    justify-content: flex-end;
-   flex-direction: row;
-   align-items: center;
-   width: 300px;
 }
 
 .talks-box p.talks {
    width: fit-content;
    max-width: 250px;
    padding: 1px 5px;
-   margin: 0px 4px 5px 4px;
+   margin: 0px 0px 5px;
    background-color: rgba(221, 221, 247, 0.678);
    border-radius: 10px;
    font-size: 12px;
@@ -232,17 +250,18 @@ input#landing-player-name {
 /* ------- GAME INFOS DISPLAY --------- */
 
 #game-infos {
+   flex-wrap: wrap;
    justify-content: space-around;
-   height: 30px;
+   min-height: 30px;
    background-color: grey;
 }
 
 #game-infos p.text-main {
-   height: 50px;
-   line-height: 50px;
+   line-height: 30px;
    min-width: 20%;
    color: rgb(44, 44, 44);
    font-size: 15px;
+   white-space: nowrap;
 }
 
 #game-infos .icon {
@@ -261,14 +280,16 @@ input#landing-player-name {
 #game-interface {
    background: url('./images/places/city-map.jpg');
    background-size: cover;
-   height: 450px;
    width: 100%;
    text-align: center;
-   border: 5mm inset rgba(49, 47, 49);
+   border: var(--frame) inset rgba(49, 47, 49);
 }
 
+/* The canvas keeps its 780x415 drawing size and is only scaled for display. */
 #game-interface canvas {
    display: block;
+   width: 100%;
+   height: auto;
    margin: auto;
 }
 
@@ -276,52 +297,110 @@ input#landing-player-name {
    flex-direction: column;
    justify-content: center;
    align-items: center;
-   height: 100%;
+   width: 100%;
+   aspect-ratio: var(--board-ratio);
+   padding: 10px;
    color: rgba(247, 0, 255, 0.534);
    text-shadow: rgba(0, 0, 0, 0.822) 5px 5px;
-   font-size: 50px;
+   font-size: clamp(24px, 6.5vw, 50px);
 }
 
 /* ------- REACTIONS GIF SECTION ------- */
 
 #game-gifs {
-   text-align: center;
-   position: relative;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px;
+   min-height: 140px;
    width: 100%;
-   border: 5mm ridge rgba(56, 56, 56, 0.884);
+   border: var(--frame) ridge rgba(56, 56, 56, 0.884);
 }
 
 #game-gifs #gif-reaction {
-   height: 100%;
+   height: 120px;
+   min-width: 0;
+   object-fit: contain;
 }
 
 .rules {
-   position: absolute;
-   left: 15px;
-   top: 50%;
-   transform: translateY(-50%);
+   flex: 1 1 0;
    text-align: left;
    color: rgb(44, 44, 44);
 }
 
 #reset-button {
-   position: absolute;
-   height: 35px;
+   flex: 0 0 auto;
+   min-height: 44px;
    width: 130px;
-   top: 50%;
-   transform: translateY(-50%);
-   right: 20px;
    font-family: 'VT323', monospace;
    color: whitesmoke;
    font-size: 17px;
+}
+
+/* ------- TOUCH PAD ------- */
+/* Shown on touch screens only; keyboard rules are hidden on touch-only devices. */
+
+#touch-pad {
+   display: none;
+   flex: 0 0 auto;
+   grid-template-columns: repeat(3, 44px);
+   grid-template-rows: repeat(3, 44px);
+   grid-template-areas:
+      '. up .'
+      'left . right'
+      '. down .';
+   gap: 2px;
+   /* The whole pad: no scroll, zoom, selection or callout while a finger is on it. */
+   touch-action: none;
+   user-select: none;
+   -webkit-user-select: none;
+   -webkit-touch-callout: none;
+}
+
+.pad-button {
+   border: 2px solid rgba(255, 255, 255, 0.7);
+   border-radius: 10px;
+   background: rgba(40, 10, 59, 0.55);
+   color: whitesmoke;
+   font-size: 18px;
+   touch-action: none;
+   cursor: pointer;
+}
+
+.pad-button.is-pressed {
+   background: rgb(99, 235, 32);
+   color: rgb(40, 10, 59);
+}
+
+.pad-button:disabled {
+   opacity: 0.4;
+}
+
+.pad-button[data-direction='up'] { grid-area: up; }
+.pad-button[data-direction='left'] { grid-area: left; }
+.pad-button[data-direction='right'] { grid-area: right; }
+.pad-button[data-direction='down'] { grid-area: down; }
+
+@media (any-pointer: coarse) {
+   #touch-pad {
+      display: grid;
+   }
+}
+
+@media (hover: none) and (pointer: coarse) {
+   .rules {
+      display: none;
+   }
 }
 
 /* ------- FOOTER ------- */
 
 #footer {
    justify-content: flex-end;
+   flex-wrap: wrap;
    padding: 0px 20px;
-   height: 4vh;
+   min-height: 32px;
    background-color: black;
    color: rgb(98, 0, 255);
    font-size: 13px;
@@ -337,6 +416,10 @@ input#landing-player-name {
 }
 
 #footer a {
+   display: inline-block;
+   padding: 6px 0;
+   font-family: 'VT323', monospace;
+   font-size: 15px;
    text-decoration: none;
    color: inherit;
 }
@@ -344,11 +427,10 @@ input#landing-player-name {
 /* ------- SOUND PANEL ------- */
 
 audio {
-   position: absolute;
-   bottom: 30px;
-   left: 150px;
+   display: block;
+   margin: 8px auto;
    width: 100px;
-   height: 70px;
+   height: 40px;
    -webkit-appearance: none;
 }
 
@@ -362,4 +444,178 @@ audio::-webkit-media-controls-toggle-closed-captions-button {
 
 audio::-webkit-media-controls-panel {
    background-color: rgba(102, 10, 110, 0.486);
+}
+
+/* ------- SMALL SCREENS (phones in portrait) ------- */
+
+@media (max-width: 600px) {
+   :root {
+      --frame: 3mm;
+   }
+
+   body {
+      margin-top: 0;
+      border-width: 0;
+      border-radius: 0;
+   }
+
+   #landing-page-instructions {
+      padding: 16px;
+      text-align: left;
+   }
+
+   #landing-page-instructions p {
+      font-size: 18px;
+   }
+
+   #landing-picture {
+      margin: 12px;
+   }
+
+   #game-talks {
+      height: 96px;
+      padding: 4px;
+   }
+
+   #game-talks .picture {
+      border-width: 3px;
+      padding-bottom: 8px;
+   }
+
+   .talks-box p.talks {
+      font-size: 13px;
+   }
+
+   #game-infos p.text-main {
+      min-width: 45%;
+      font-size: 14px;
+      line-height: 26px;
+   }
+
+   #game-infos b {
+      font-size: 18px;
+   }
+
+   #game-gifs {
+      min-height: 0;
+      padding: 6px;
+      gap: 6px;
+   }
+
+   #game-gifs #gif-reaction {
+      height: 90px;
+      flex: 1 1 0;
+   }
+
+   #game-interface #end-game-popup {
+      text-shadow: rgba(0, 0, 0, 0.822) 2px 2px;
+   }
+
+   #reset-button {
+      width: 76px;
+      font-size: 15px;
+      line-height: 1.1;
+   }
+
+   #footer {
+      justify-content: center;
+   }
+
+   #footer li.item {
+      margin-left: 20px;
+   }
+}
+
+/* ------- PHONES IN LANDSCAPE ------- */
+/* Not enough height to stack everything: the board and the pad sit side by side,
+   and the board is sized from the screen height so it is never cut off. */
+
+@media (orientation: landscape) and (max-height: 500px) {
+   :root {
+      --frame: 3mm;
+      --board-h: calc(100dvh - 120px);
+   }
+
+   body {
+      margin-top: 0;
+      border-width: 0;
+      border-radius: 0;
+   }
+
+   #header-main {
+      display: none;
+   }
+
+   #wrap-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+         'talks gifs'
+         'infos gifs'
+         'board gifs';
+   }
+
+   #game-talks {
+      grid-area: talks;
+      height: 60px;
+      padding: 3px;
+   }
+
+   #game-talks .picture {
+      border-width: 2px;
+      padding-bottom: 4px;
+   }
+
+   #game-infos {
+      grid-area: infos;
+   }
+
+   #game-infos p.text-main {
+      line-height: 26px;
+      font-size: 13px;
+   }
+
+   #game-infos b {
+      font-size: 16px;
+   }
+
+   #game-interface {
+      grid-area: board;
+      justify-self: center;
+      width: auto;
+      max-width: 100%;
+   }
+
+   #game-interface canvas {
+      width: auto;
+      height: var(--board-h);
+      max-width: 100%;
+   }
+
+   #game-interface #end-game-popup {
+      width: auto;
+      height: var(--board-h);
+      font-size: 28px;
+   }
+
+   #game-gifs {
+      grid-area: gifs;
+      flex-direction: column;
+      justify-content: space-around;
+      width: auto;
+      min-height: 0;
+      padding: 6px;
+   }
+
+   #game-gifs #gif-reaction {
+      height: 70px;
+   }
+
+   #reset-button {
+      width: 100px;
+   }
+
+   .rules {
+      display: none;
+   }
 }

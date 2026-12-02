@@ -19,6 +19,9 @@ python3 -m http.server 8642 --bind 127.0.0.1
 Then open http://localhost:8642.
 
 Controls: **Z Q S D** (AZERTY), **W A S D** (QWERTY) or the **arrow keys**. Keys can be held down.
+On touch screens, an on-screen pad appears under the board (or beside it, with the phone in landscape).
+
+To try it on a phone on the same Wi-Fi, serve on all interfaces (`--bind 0.0.0.0`) and open `http://<your-computer-ip>:8642`.
 
 ## What changed since version 1
 
@@ -41,6 +44,13 @@ Controls: **Z Q S D** (AZERTY), **W A S D** (QWERTY) or the **arrow keys**. Keys
 - An empty name left blank spaces in the story; it now defaults to JANE DOE.
 - The web manifest pointed to icons that did not exist and had no name.
 - The mother-in-law sprite was stretched; sprites now keep their proportions.
+
+### Mobile
+
+- The layout is fluid: the board scales with the screen while the game keeps its 780×415 coordinates.
+- A touch pad (hold to move, two fingers for diagonals) appears on touch screens; the keyboard rules are hidden on touch-only devices.
+- Phones in landscape get a side-by-side layout where the board is sized from the screen height, so it is never cut off.
+- Buttons are at least 44 px tall, double-tap zoom and long-press menus are disabled on the pad, and the page no longer hides overflow (it used to cut the game off on small screens).
 
 ### Security hardening
 
