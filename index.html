@@ -17,12 +17,13 @@
 			name="description"
 			content="Survive The City 2: get through your day without meeting your ex or your mother-in-law."
 		/>
+		<meta name="theme-color" content="#0b0620" />
 		<title>Survive The City 2</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&family=VT323&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
 		/>
 		<link rel="stylesheet" href="style.css" />
 		<link
@@ -46,8 +47,9 @@
 		<script src="./javascript/app.js" type="module"></script>
 	</head>
 	<body class="cleaned">
-		<main id="landing-page-instructions" class="flex">
-			<h1 id="landing-title">Survive The City 2</h1>
+		<!-- ============ LANDING ============ -->
+		<main id="landing-page-instructions" class="panel landing">
+			<h1 id="landing-title" class="neon-title">Survive<br />The City 2</h1>
 			<img
 				id="landing-picture"
 				src="./images/pic-tiffany.jpg"
@@ -58,58 +60,111 @@
 				type="text"
 				name="your-name"
 				id="landing-player-name"
-				placeholder="ENTER YOUR NAME PLAYER"
+				placeholder="YOUR NAME"
 				maxlength="15"
 				autocomplete="off"
 				spellcheck="false"
 			/>
 			<p id="landing-story">
 				<i class="player-name">JANE DOE</i> is a young woman simply trying to
-				have a nice day. To achieve this, she needs to go to school first, then
-				go to her job, and go back home. <br />
-				<br />
+				have a nice day: go to school first, then to her job, then back home.
 				On her way, she might meet some people she definitely does not want to
-				deal with. <br />
-				Do your best to <b>avoid them</b> because they will stress the hell out
-				of her ! <br />
-				<br />
-				SELECT YOUR LEVEL NOW !
+				deal with. Do your best to <b>avoid them</b> because they will stress
+				the hell out of her!
 			</p>
-			<div id="landing-levels" class="flex" role="group" aria-label="Difficulty">
-				<button type="button" class="button level" data-level="chill" aria-pressed="true">
+			<p class="menu-title">SELECT YOUR LEVEL</p>
+			<div id="landing-levels" class="menu" role="group" aria-label="Difficulty">
+				<button type="button" class="menu-item" data-level="chill" aria-pressed="true">
 					CHILL
 				</button>
-				<button type="button" class="button level" data-level="challenging" aria-pressed="false">
+				<button type="button" class="menu-item" data-level="challenging" aria-pressed="false">
 					CHALLENGING
 				</button>
-				<button type="button" class="button level" data-level="hard" aria-pressed="false">
+				<button type="button" class="menu-item" data-level="hard" aria-pressed="false">
 					HAAAARD
 				</button>
 			</div>
-			<button type="button" class="button" id="landing-button-ok">GOT IT !</button>
+			<button type="button" class="press-start" id="landing-button-ok">PRESS START</button>
 			<p id="start-error" role="alert" hidden>
 				The game could not load. Check your connection and try again.
 			</p>
 		</main>
 
+		<!-- ============ GAME ============ -->
 		<header id="header-main" hidden>
-			<h1>Survive The City 2</h1>
+			<h1 class="neon-title">Survive The City 2</h1>
 		</header>
 
-		<div id="wrap-main" hidden>
-			<div id="game-talks" class="flex">
-				<div id="player-talks" class="talks-box flex">
+		<div id="wrap-main" class="panel" hidden>
+			<div id="hud">
+				<div class="hud-item">
+					<span class="hud-label">1P</span>
+					<span class="hud-value player-name">JANE DOE</span>
+				</div>
+				<div class="hud-item hud-stress">
+					<span class="hud-label">STRESS</span>
+					<div
+						id="stress-meter"
+						class="meter"
+						role="meter"
+						aria-label="Stress"
+						aria-valuemin="0"
+						aria-valuemax="200"
+						aria-valuenow="0"
+					></div>
+					<span id="stress" class="visually-hidden"></span>
+				</div>
+				<div class="hud-item hud-time">
+					<span class="hud-label">TIME</span>
+					<span class="hud-value" id="time"></span>
+				</div>
+				<div class="hud-item">
+					<span class="hud-label">LEVEL</span>
+					<span class="hud-value" id="level-display">CHILL</span>
+				</div>
+			</div>
+
+			<ol id="quest" aria-label="Today's goals">
+				<li class="quest-step next" data-place="university">
+					<img src="./images/places/university.png" alt="" />UNI
+				</li>
+				<li class="quest-step" data-place="office">
+					<img src="./images/places/office2.png" alt="" />JOB
+				</li>
+				<li class="quest-step" data-place="home">
+					<img src="./images/places/home3.png" alt="" />HOME
+				</li>
+			</ol>
+
+			<div id="game-interface">
+				<canvas id="canvas" width="780" height="415">
+					The game board. Move with Z Q S D, W A S D, the arrow keys or the on-screen pad.
+				</canvas>
+				<p id="pause-overlay" role="status" hidden>
+					PAUSED<br /><span>PRESS RESUME TO CONTINUE</span>
+				</p>
+				<p id="end-game-popup" role="status" hidden></p>
+			</div>
+
+			<div id="game-talks">
+				<div id="player-talks" class="dialog-box">
 					<img
 						class="picture"
 						id="picture-player"
 						src="./images/pic-tiffany-normal-100.png"
 						alt="Player's mood"
 					/>
-					<div id="player-answers" aria-live="polite"></div>
+					<div class="dialog-text">
+						<p class="dialog-who player-name">JANE DOE</p>
+						<div id="player-answers" aria-live="polite"></div>
+					</div>
 				</div>
 
-				<div id="bot-talks" class="talks-box flex">
-					<div id="bot-speech" aria-live="polite"></div>
+				<div id="bot-talks" class="dialog-box bot">
+					<div class="dialog-text">
+						<p class="dialog-who" id="bot-name">???</p>
+						<div id="bot-speech" aria-live="polite"></div>
+					</div>
 					<img
 						class="picture"
 						id="picture-bot"
@@ -119,44 +174,11 @@
 				</div>
 			</div>
 
-			<div id="game-infos" class="flex">
-				<p class="text-main">PLAYER: <i class="player-name">JANE DOE</i></p>
-				<p class="text-main">
-					<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
-						<path
-							fill="currentColor"
-							d="M3 1h10v2c0 2.2-1.6 3.9-3.4 5C11.4 9.1 13 10.8 13 13v2H3v-2c0-2.2 1.6-3.9 3.4-5C4.6 6.9 3 5.2 3 3V1zm2 2c0 1.6 1.4 2.9 3 3.8 1.6-.9 3-2.2 3-3.8H5zm3 6.2C6.4 10.1 5 11.4 5 13h6c0-1.6-1.4-2.9-3-3.8z"
-						/>
-					</svg>
-					TIME LEFT
-					<b id="time"></b>
-				</p>
-				<p class="text-main">
-					<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
-						<path
-							fill="currentColor"
-							d="M8 14.5S1 10.3 1 5.6C1 3.6 2.6 2 4.5 2 6 2 7.3 2.9 8 4.1 8.7 2.9 10 2 11.5 2 13.4 2 15 3.6 15 5.6c0 4.7-7 8.9-7 8.9z"
-						/>
-					</svg>
-					STRESS
-					<b id="stress"></b>
-				</p>
-				<p class="text-main">DIFFICULTY <b id="level-display">CHILL</b></p>
-			</div>
-
-			<div id="game-interface">
-				<canvas id="canvas" width="780" height="415">
-					The game board. Move with Z Q S D, W A S D, the arrow keys or the on-screen pad.
-				</canvas>
-				<p class="flex" id="end-game-popup" role="status" hidden></p>
-			</div>
-
 			<div id="game-gifs">
 				<p class="rules">
-					<b>Z</b> / <b>W</b> / <b>↑</b> : move up <br />
-					<b>S</b> / <b>↓</b> : move down <br />
-					<b>Q</b> / <b>A</b> / <b>←</b> : move left <br />
-					<b>D</b> / <b>→</b> : move right <br />
+					<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> to move<br />
+					<kbd class="arrow">←</kbd><kbd class="arrow">↑</kbd><kbd class="arrow">↓</kbd><kbd class="arrow">→</kbd> also work<br />
+					<kbd>P</kbd> to pause
 				</p>
 				<div id="touch-pad" role="group" aria-label="Move">
 					<button type="button" class="pad-button" data-direction="up" aria-label="Move up">▲</button>
@@ -164,19 +186,26 @@
 					<button type="button" class="pad-button" data-direction="right" aria-label="Move right">▶</button>
 					<button type="button" class="pad-button" data-direction="down" aria-label="Move down">▼</button>
 				</div>
-				<img
-					id="gif-reaction"
-					src="./images/reactions-gif/gif-you-got-this.gif"
-					alt="Reaction GIF"
-				/>
-				<button type="button" class="button" id="reset-button">RESET GAME</button>
+				<div class="tv">
+					<img
+						id="gif-reaction"
+						src="./images/reactions-gif/gif-you-got-this.gif"
+						alt="Reaction GIF"
+					/>
+				</div>
+				<div class="game-buttons">
+					<button type="button" class="pixel-button cyan" id="pause-button" aria-pressed="false">
+						PAUSE
+					</button>
+					<button type="button" class="pixel-button" id="reset-button">RESET</button>
+				</div>
 			</div>
 		</div>
 
-		<footer id="footer" class="flex">
-			<p class="footer-text"><b>created by Audrey Belson</b></p>
-			<ul class="list flex">
-				<li class="item">
+		<footer id="footer">
+			<p class="footer-text">created by Audrey Belson</p>
+			<ul class="list">
+				<li>
 					<a
 						href="https://github.com/abWasHere"
 						class="link"
@@ -185,7 +214,7 @@
 						>GitHub</a
 					>
 				</li>
-				<li class="item">
+				<li>
 					<a
 						href="https://www.linkedin.com/in/audrey-belson-28382958/"
 						class="link"

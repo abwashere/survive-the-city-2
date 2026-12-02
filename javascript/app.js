@@ -19,7 +19,19 @@ function selectLevel(key) {
 	levelButtons.forEach((btn) =>
 		btn.setAttribute("aria-pressed", String(btn.dataset.level === key))
 	);
-	ui.setLevel(LEVELS[key].label);
+	ui.setLevel(LEVELS[key]);
+}
+
+// Arcade menu: ↑ / ↓ move the ▶ cursor between levels.
+function onMenuKey(event) {
+	if (event.code !== "ArrowUp" && event.code !== "ArrowDown") return;
+	event.preventDefault();
+	const buttons = [...levelButtons];
+	const current = buttons.findIndex((btn) => btn.dataset.level === selectedLevel);
+	const step = event.code === "ArrowDown" ? 1 : -1;
+	const next = buttons[(current + step + buttons.length) % buttons.length];
+	selectLevel(next.dataset.level);
+	next.focus();
 }
 
 function updateName() {
@@ -73,12 +85,34 @@ async function startGame() {
 		images,
 	});
 	game.start();
+	enablePause(game);
+}
+
+/* ---------- PAUSE: button, P or Escape, and automatically when the page is hidden ---------- */
+
+function enablePause(game) {
+	const pauseButton = document.getElementById("pause-button");
+	pauseButton.addEventListener("click", () => game.togglePause());
+
+	window.addEventListener("keydown", (event) => {
+		if (event.repeat) return;
+		if (event.code === "KeyP" || event.code === "Escape") {
+			event.preventDefault();
+			game.togglePause();
+		}
+	});
+
+	// Switching app or tab on a phone pauses the game instead of resuming mid-action later.
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) game.pause();
+	});
 }
 
 nameInput.addEventListener("input", updateName);
 levelButtons.forEach((btn) =>
 	btn.addEventListener("click", () => selectLevel(btn.dataset.level))
 );
+document.getElementById("landing-levels").addEventListener("keydown", onMenuKey);
 startButton.addEventListener("click", startGame);
 resetButton.addEventListener("click", () => window.location.reload());
 

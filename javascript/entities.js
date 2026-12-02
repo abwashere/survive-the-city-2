@@ -18,15 +18,30 @@ export function drawSprite(ctx, img, x, y) {
 	ctx.drawImage(img, x + (SPRITE_SIZE - w) / 2, y + (SPRITE_SIZE - h) / 2, w, h);
 }
 
-// A reached place stays on the map, faded, with a green check badge on its corner.
-export function drawPlace(ctx, place) {
+/* ---------- OBJECTIVE ANIMATIONS ---------- */
+
+export const EFFECT_DURATION = 1.2; // seconds
+const BADGE_POP = 0.45; // seconds for the check badge to pop in
+const NEON_PINK = "#ff3df0";
+const NEON_CYAN = "#00e5ff";
+const NEON_YELLOW = "#ffe600";
+
+const easeOut = (t) => 1 - (1 - t) ** 3;
+// Overshoots past 1 then settles: the "pop".
+const easeOutBack = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+
+// A reached place stays on the map, faded, with a green check badge that pops in.
+export function drawPlace(ctx, place, now = Infinity) {
 	if (!place.done) {
 		drawSprite(ctx, place.img, place.x, place.y);
 		return;
 	}
 
+	const age = Math.max(0, now - (place.doneAt ?? -Infinity));
+	const t = Math.min(1, age / BADGE_POP);
+
 	ctx.save();
-	ctx.globalAlpha = 0.45;
+	ctx.globalAlpha = 1 - 0.55 * easeOut(t);
 	drawSprite(ctx, place.img, place.x, place.y);
 	ctx.restore();
 
@@ -34,6 +49,9 @@ export function drawPlace(ctx, place) {
 	const cx = place.x + SPRITE_SIZE - r;
 	const cy = place.y + r;
 	ctx.save();
+	ctx.translate(cx, cy);
+	ctx.scale(easeOutBack(t), easeOutBack(t));
+	ctx.translate(-cx, -cy);
 	ctx.beginPath();
 	ctx.arc(cx, cy, r, 0, Math.PI * 2);
 	ctx.fillStyle = "rgb(40, 170, 60)";
@@ -50,6 +68,57 @@ export function drawPlace(ctx, place) {
 	ctx.lineCap = "round";
 	ctx.lineJoin = "round";
 	ctx.stroke();
+	ctx.restore();
+}
+
+// Burst played where an objective was reached: two neon shock rings, pixel sparks
+// flying out, and the step's name rising above the place.
+export function drawEffect(ctx, { x, y, label }, age) {
+	const t = Math.min(1, age / EFFECT_DURATION);
+	const fade = 1 - t;
+
+	ctx.save();
+	ctx.globalAlpha = fade;
+
+	[NEON_PINK, NEON_CYAN].forEach((color, i) => {
+		const ringT = Math.max(0, Math.min(1, t * 1.4 - i * 0.15));
+		ctx.beginPath();
+		ctx.arc(x, y, 20 + easeOut(ringT) * 90, 0, Math.PI * 2);
+		ctx.lineWidth = 6 * (1 - ringT) + 1;
+		ctx.strokeStyle = color;
+		ctx.shadowColor = color;
+		ctx.shadowBlur = 16;
+		ctx.stroke();
+	});
+
+	ctx.shadowBlur = 0;
+	for (let i = 0; i < 12; i++) {
+		const angle = (i / 12) * Math.PI * 2;
+		const dist = 18 + easeOut(t) * 80;
+		const size = 6 * fade + 2;
+		ctx.fillStyle = i % 2 ? NEON_YELLOW : NEON_PINK;
+		ctx.fillRect(
+			x + Math.cos(angle) * dist - size / 2,
+			y + Math.sin(angle) * dist - size / 2,
+			size,
+			size
+		);
+	}
+
+	ctx.font = "16px 'Press Start 2P', monospace";
+	ctx.textAlign = "center";
+	ctx.textBaseline = "middle";
+	// Kept inside the board: above the place, or below it when the place is at the top.
+	const half = ctx.measureText(label).width / 2 + 6;
+	const textX = clamp(x, half, CANVAS.width - half);
+	const rise = easeOut(t) * 36;
+	const above = y - SPRITE_SIZE / 2 - 16 - rise;
+	const textY = above > 14 ? above : y + SPRITE_SIZE / 2 + 16 + rise;
+	ctx.lineWidth = 5;
+	ctx.strokeStyle = "#000";
+	ctx.strokeText(label, textX, textY);
+	ctx.fillStyle = NEON_YELLOW;
+	ctx.fillText(label, textX, textY);
 	ctx.restore();
 }
 
@@ -114,7 +183,7 @@ class Bot {
 
 	meet(player) {
 		setBotPicture(pick(this.pictures));
-		botSays(this.greeting(player), pick(this.talks));
+		botSays(this.displayName, this.greeting(player), pick(this.talks));
 		player.answerTo(this);
 	}
 
@@ -124,6 +193,7 @@ class Bot {
 }
 
 export class ExLover extends Bot {
+	displayName = "YOUR EX";
 	stress = 10;
 	timeCost = 20;
 	pictures = ASSETS.exLoverPictures;
@@ -146,6 +216,7 @@ export class ExLover extends Bot {
 }
 
 export class MotherInLaw extends Bot {
+	displayName = "MOTHER-IN-LAW";
 	stress = 30;
 	timeCost = 10;
 	pictures = ASSETS.motherInLawPictures;

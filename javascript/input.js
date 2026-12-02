@@ -61,7 +61,7 @@ const preventTouch = (event) => {
 };
 const TOUCH_EVENTS = ["touchstart", "touchmove", "touchend"];
 
-function releaseAll() {
+export function releaseAll() {
 	heldKeys.clear();
 	heldPads.clear();
 	padButtons.forEach((btn) => btn.classList.remove("is-pressed"));

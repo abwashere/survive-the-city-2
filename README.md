@@ -20,11 +20,24 @@ python3 dev-server.py
 Then open http://localhost:8642.
 
 Controls: **Z Q S D** (AZERTY), **W A S D** (QWERTY) or the **arrow keys**. Keys can be held down.
+**P** or **Escape** pauses the game (there is also a PAUSE button).
 On touch screens, an on-screen pad appears under the board (or beside it, with the phone in landscape).
 
 To try it on a phone on the same Wi-Fi, run `python3 dev-server.py --lan` and open `http://<your-computer-ip>:8642` (`ipconfig getifaddr en0` gives the IP on a Mac).
 
 ## What changed since version 1
+
+### Look: "Neon Arcade"
+
+A 1980s arcade cabinet look: night-purple grid, pink and cyan neons, the pixel font
+Press Start 2P for titles, numbers and buttons, and VT323 for reading text.
+
+- Arcade HUD: player, stress gauge (10 blocks, red in the last third), time in big yellow digits
+  (blinking red under 15 s), level.
+- Quest tracker above the board (UNI › JOB › HOME): the next goal flashes, reached ones turn green.
+- The board gets a neon frame and a CRT look (scanlines, vignette).
+- Dialog boxes with portrait, speaker name and a blinking ▼, instead of 12 px bubbles.
+- Landing page as an arcade menu: level cursor ▶ (also with ↑ / ↓) and a blinking PRESS START.
 
 ### Gameplay
 
@@ -35,7 +48,11 @@ To try it on a phone on the same Wi-Fi, run `python3 dev-server.py --lan` and op
 | HAAAARD | 100 s | 130 | 90 s, 100 |
 
 - The stress counter shows the level's limit (`40 / 200`), and the heroine's face changes at the same share of it as before.
-- A reached place stays on the map, faded, with a green check mark.
+- Each reached place plays a burst on the map (neon shock rings, pixel sparks, "UNI CLEAR!"),
+  its quest step pops, and it then stays faded with a green check badge.
+  Reaching home plays the burst before the win screen.
+- Pause with the PAUSE button, P or Escape: the clock, bots and music stop.
+  The game also pauses by itself when the tab or the app is left (on a phone, for example).
 
 ### Bugs fixed
 

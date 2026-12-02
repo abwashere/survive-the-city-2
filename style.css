@@ -1,16 +1,33 @@
-/* ------- FONTS ------- */
-/* Loaded by a <link> in index.html: an @import placed after a rule is ignored by browsers,
-   which is why VT323 never loaded in the first version. */
+/* =====================================================================
+   SURVIVE THE CITY 2 · "NEON ARCADE"
+   A 1980s arcade cabinet: night-purple grid, pink and cyan neons,
+   pixel font for titles, numbers and buttons, VT323 for reading text.
+   Fonts are loaded by a <link> in index.html.
+   ===================================================================== */
 
-body h1 {
-   font-family: 'Shadows Into Light', cursive;
+:root {
+   --bg: #0b0620;
+   --bg-glow: #2a0d5c;
+   --panel: #000;
+   --ink: #f4ecff;
+   --muted: #9c8ac9;
+   --line: #3b2a6b;
+   --pink: #ff3df0;
+   --pink-dark: #a3129a;
+   --cyan: #00e5ff;
+   --cyan-dark: #007f8f;
+   --yellow: #ffe600;
+   --green: #5dff7a;
+   --red: #ff4a4a;
+
+   --pixel: 'Press Start 2P', monospace;
+   --read: 'VT323', monospace;
+
+   --board-ratio: 780 / 415;
+   --gap: 12px;
 }
 
-body p {
-   font-family: 'VT323', monospace;
-}
-
-/* ------- GENERAL ------- */
+/* ------- BASE ------- */
 
 [hidden] {
    display: none !important;
@@ -31,19 +48,7 @@ body p {
    box-sizing: border-box;
 }
 
-:root {
-   /* Size of the board's frame: 5mm on desktop, thinner on small screens. */
-   --frame: 5mm;
-   --board-ratio: 780 / 415;
-}
-
-.flex {
-   display: flex;
-   align-items: center;
-}
-
 html {
-   min-height: 100%;
    -webkit-text-size-adjust: 100%;
    text-size-adjust: 100%;
 }
@@ -51,18 +56,259 @@ html {
 body {
    width: 100%;
    max-width: 820px;
-   margin: 10px auto 0;
+   min-height: 100vh;
+   min-height: 100dvh;
+   margin: 0 auto;
+   padding: var(--gap);
    overflow-x: hidden;
-   background: linear-gradient(
-      0deg,
-      rgba(134, 34, 195, 1) 0%,
-      rgba(22, 16, 2, 1) 100%
-   );
+   color: var(--ink);
+   font-family: var(--read);
+   font-size: 20px;
+   /* Propagates to the whole page: arcade grid over a purple glow. */
+   background:
+      linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      radial-gradient(ellipse at top, var(--bg-glow), var(--bg) 70%) fixed,
+      var(--bg);
 }
 
 img {
    max-width: 100%;
 }
+
+button {
+   font: inherit;
+   color: inherit;
+   cursor: pointer;
+   touch-action: manipulation; /* no double-tap zoom delay on mobile */
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+   outline: 3px solid var(--yellow);
+   outline-offset: 3px;
+}
+
+kbd {
+   display: inline-block;
+   min-width: 24px;
+   padding: 3px 5px;
+   margin: 2px;
+   text-align: center;
+   font-family: var(--pixel);
+   font-size: 9px;
+   color: #000;
+   background: var(--ink);
+   box-shadow: inset -2px -3px 0 var(--muted);
+}
+
+/* The pixel font has no arrow glyphs. */
+kbd.arrow {
+   font-family: system-ui, sans-serif;
+   font-size: 12px;
+   font-weight: bold;
+   line-height: 1;
+}
+
+@keyframes blink {
+   50% {
+      opacity: 0;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+   *::after {
+      animation: none !important;
+   }
+}
+
+/* ------- SHARED PIECES ------- */
+
+.neon-title {
+   font-family: var(--pixel);
+   font-weight: normal;
+   text-align: center;
+   color: var(--pink);
+   text-shadow: 3px 3px 0 var(--cyan), 0 0 18px rgba(255, 61, 240, 0.7);
+   letter-spacing: 2px;
+   line-height: 1.4;
+}
+
+.pixel-button {
+   font-family: var(--pixel);
+   font-size: 11px;
+   color: #fff;
+   background: var(--pink);
+   border: 0;
+   padding: 12px 14px;
+   min-height: 44px;
+   box-shadow: inset -4px -4px 0 var(--pink-dark), 0 0 0 3px #000, 0 6px 0 3px #000;
+   transition: transform 60ms;
+}
+
+.pixel-button.cyan {
+   color: #000;
+   background: var(--cyan);
+   box-shadow: inset -4px -4px 0 var(--cyan-dark), 0 0 0 3px #000, 0 6px 0 3px #000;
+}
+
+.pixel-button:active,
+.pixel-button[aria-pressed='true'] {
+   transform: translateY(4px);
+   box-shadow: inset 4px 4px 0 rgba(0, 0, 0, 0.3), 0 0 0 3px #000, 0 2px 0 3px #000;
+}
+
+.pixel-button:disabled {
+   opacity: 0.5;
+   cursor: default;
+}
+
+/* =====================================================================
+   LANDING
+   ===================================================================== */
+
+body.cleaned {
+   max-width: 560px;
+}
+
+.landing {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   text-align: center;
+   padding: 20px 8px;
+}
+
+#landing-title {
+   font-size: clamp(22px, 7vw, 34px);
+   margin-bottom: 20px;
+}
+
+#landing-picture {
+   width: 200px;
+   height: auto;
+   border: 4px solid var(--ink);
+   box-shadow: 6px 6px 0 var(--pink);
+   margin-bottom: 20px;
+}
+
+input#landing-player-name {
+   width: 300px;
+   max-width: 100%;
+   padding: 10px;
+   margin-bottom: 16px;
+   text-align: center;
+   font-family: var(--pixel);
+   font-size: 16px; /* 16px or more: iOS does not zoom into the field */
+   color: var(--yellow);
+   background: #000;
+   border: 3px solid var(--cyan);
+   box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+   caret-color: var(--pink);
+   text-transform: uppercase;
+}
+
+input#landing-player-name::placeholder {
+   color: var(--cyan);
+   opacity: 0.8;
+}
+
+#landing-story {
+   font-size: 20px;
+   line-height: 1.1;
+   text-align: left;
+   color: #cbbdf0;
+   margin-bottom: 18px;
+}
+
+#landing-story b {
+   color: var(--green);
+   font-weight: normal;
+}
+
+#landing-story i {
+   color: var(--yellow);
+   font-style: normal;
+}
+
+.menu-title {
+   font-family: var(--pixel);
+   font-size: 10px;
+   color: var(--cyan);
+   margin-bottom: 10px;
+}
+
+/* Level choice: an arcade menu with a blinking ▶ cursor. */
+.menu {
+   display: inline-flex;
+   flex-direction: column;
+   align-items: flex-start;
+   margin-bottom: 22px;
+}
+
+.menu-item {
+   position: relative;
+   min-height: 36px;
+   padding: 0 8px 0 26px;
+   font-family: var(--pixel);
+   font-size: 12px;
+   color: var(--muted);
+   background: none;
+   border: 0;
+   text-align: left;
+}
+
+.menu-item:hover {
+   color: var(--ink);
+}
+
+.menu-item[aria-pressed='true'] {
+   color: var(--yellow);
+}
+
+.menu-item[aria-pressed='true']::before {
+   content: '▶';
+   position: absolute;
+   left: 0;
+   color: var(--pink);
+   animation: blink 1s step-end infinite;
+}
+
+.press-start {
+   min-height: 48px;
+   padding: 12px 18px;
+   font-family: var(--pixel);
+   font-size: 15px;
+   color: var(--cyan);
+   background: none;
+   border: 3px solid transparent;
+   text-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+   animation: blink 1.2s step-end infinite;
+}
+
+.press-start:hover,
+.press-start:focus-visible {
+   border-color: var(--cyan);
+   animation: none;
+}
+
+.press-start:disabled {
+   cursor: wait;
+   animation: none;
+   opacity: 0.6;
+}
+
+#start-error {
+   margin-top: 12px;
+   color: var(--red);
+}
+
+/* =====================================================================
+   GAME SCREEN
+   ===================================================================== */
 
 /* The game screen has nothing worth selecting: on touch screens a stray long press would
    otherwise select text, open the iOS magnifier or the "save image" menu mid-game. */
@@ -80,222 +326,185 @@ img {
    -webkit-touch-callout: none;
 }
 
-.button {
-   background-color: green;
-   border: none;
-   box-shadow: rgba(0, 0, 0, 0.685) 3px 3px;
-   cursor: pointer;
-   font-family: 'Shadows Into Light', cursive;
-   touch-action: manipulation; /* no double-tap zoom delay on mobile */
-}
-
-.button:hover {
-   box-shadow: rgba(0, 0, 0, 0.685) 5px 6px;
-}
-
-.button:focus-visible,
-input:focus-visible,
-a:focus-visible {
-   outline: 3px solid rgb(99, 235, 32);
-   outline-offset: 2px;
-}
-
-.button:disabled {
-   cursor: wait;
-   opacity: 0.6;
-}
-
-/* LANDING PAGE DISPLAYS */
-
-body.cleaned {
-   min-height: 100vh;
-   min-height: 100dvh;
-   max-width: 700px;
-}
-
-#landing-page-instructions {
-   flex-direction: column;
-   justify-content: center;
-   padding: 20px;
-   text-align: justify;
-   background-color: rgba(0, 0, 0, 0.486);
-}
-
-#landing-title {
-   font-size: clamp(40px, 11vw, 70px);
-   line-height: 1.1;
-   text-align: center;
-   color: rgb(99, 235, 32);
-   text-shadow: rgb(98, 0, 255) 2px 2px;
-}
-
-input#landing-player-name {
-   width: 300px;
-   max-width: 100%;
-   height: 36px;
-   margin: 10px 0px 20px;
-   text-align: center;
-   font-size: 20px; /* 16px or more: iOS does not zoom into the field */
-}
-
-#landing-page-instructions p {
-   font-size: 20px;
-   font-weight: bold;
-   margin-bottom: 25px;
-   color: rgb(185, 185, 172);
-}
-
-#landing-page-instructions b {
-   color: rgb(28, 209, 52);
-}
-
-#landing-picture {
-   height: auto;
-   max-height: 150px;
-   margin: 20px;
-   border: rgb(193, 223, 197) 10px solid;
-}
-
-#landing-levels {
-   flex-wrap: wrap;
-   justify-content: center;
-   gap: 16px 40px;
-   margin-bottom: 35px;
-}
-
-#landing-levels .button {
-   min-height: 44px;
-   padding: 5px 10px;
-   color: rgb(40, 10, 59);
-   font-size: 20px;
-}
-
-#landing-levels .button[aria-pressed='true'] {
-   background-color: rgb(99, 235, 32);
-   outline: 3px solid white;
-}
-
-#start-error {
-   color: rgb(255, 120, 120);
-}
-
-#landing-button-ok {
-   margin-bottom: 10px;
-   height: 100px;
-   width: 130px;
-   color: white;
-   font-size: 30px;
-}
-
-/* MAIN PAGE DISPLAYS */
-
-#header-main,
-#game-infos,
-#footer {
-   padding: 0px 5px;
-}
-
-#header-main {
-   color: white;
-}
-
 #header-main h1 {
-   width: 100%;
-   line-height: 1.2;
-   text-align: center;
-   color: rgb(99, 235, 32);
-   text-shadow: rgb(98, 0, 255) 2px 2px;
-   font-size: clamp(30px, 8vw, 50px);
+   font-size: clamp(16px, 4.5vw, 26px);
+   margin: 4px 0 14px;
 }
 
-#game-talks,
-#game-gifs {
-   padding: 5px 5px;
-   background: radial-gradient(
-      circle,
-      rgba(164, 63, 251, 1) 0%,
-      rgba(252, 70, 70, 1) 100%
-   );
+/* ------- HUD ------- */
+
+#hud {
+   display: grid;
+   grid-template-columns: auto 1fr auto auto;
+   gap: 18px;
+   align-items: center;
+   padding: 10px 14px;
+   margin-bottom: 10px;
+   background: var(--panel);
+   border: 3px solid var(--cyan);
+   box-shadow: 0 0 12px rgba(0, 229, 255, 0.5), inset 0 0 0 3px #000,
+      inset 0 0 0 5px rgba(0, 229, 255, 0.25);
 }
 
-#game-talks {
-   height: 140px;
-   justify-content: space-between;
-   gap: 6px;
-}
-
-#game-talks .picture {
-   height: 100%;
-   flex-shrink: 0;
-   box-shadow: indigo 1px 1px 2px;
-   border-radius: 3px;
-   border: whitesmoke 4px solid;
-   padding-bottom: 15px;
-   background-color: whitesmoke;
-}
-
-.talks-box {
-   height: 100%;
+.hud-item {
    min-width: 0;
-   flex: 1 1 0;
-   gap: 4px;
 }
 
-#player-talks {
-   justify-content: flex-start;
+.hud-label {
+   display: block;
+   margin-bottom: 6px;
+   font-family: var(--pixel);
+   font-size: 9px;
+   color: var(--cyan);
 }
 
-#bot-talks {
-   justify-content: flex-end;
-}
-
-.talks-box p.talks {
-   width: fit-content;
-   max-width: 250px;
-   padding: 1px 5px;
-   margin: 0px 0px 5px;
-   background-color: rgba(221, 221, 247, 0.678);
-   border-radius: 10px;
-   font-size: 12px;
-   color: rgb(104, 32, 248);
-}
-
-/* ------- GAME INFOS DISPLAY --------- */
-
-#game-infos {
-   flex-wrap: wrap;
-   justify-content: space-around;
-   min-height: 30px;
-   background-color: grey;
-}
-
-#game-infos p.text-main {
-   line-height: 30px;
-   min-width: 20%;
-   color: rgb(44, 44, 44);
-   font-size: 15px;
+.hud-value {
+   display: block;
+   text-transform: uppercase;
+   font-family: var(--pixel);
+   font-size: 13px;
    white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
 }
 
-#game-infos .icon {
-   width: 14px;
-   height: 14px;
-   vertical-align: -1px;
-}
-
-#game-infos b {
-   color: whitesmoke;
+.hud-time .hud-value {
    font-size: 20px;
+   color: var(--yellow);
+   text-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
 }
 
-/* ------- PLAYGROUND --------- */
+.hud-time.low .hud-value {
+   color: var(--red);
+   text-shadow: 0 0 8px rgba(255, 74, 74, 0.7);
+   animation: blink 0.8s step-end infinite;
+}
+
+/* Stress gauge: 10 blocks, pink then red in the last third. */
+.meter {
+   display: flex;
+   gap: 3px;
+}
+
+.meter i {
+   flex: 0 1 14px;
+   height: 16px;
+   background: #2a1650;
+   box-shadow: inset 0 0 0 2px #000;
+}
+
+.meter i.on {
+   background: var(--pink);
+   box-shadow: inset 0 0 0 2px #000, 0 0 6px var(--pink);
+}
+
+.meter i.on.hot {
+   background: var(--red);
+   box-shadow: inset 0 0 0 2px #000, 0 0 6px var(--red);
+}
+
+/* ------- QUEST TRACKER ------- */
+
+#quest {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 12px;
+   list-style: none;
+   font-family: var(--pixel);
+   font-size: 9px;
+}
+
+.quest-step {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   padding: 4px 8px;
+   color: var(--muted);
+   background: #000;
+   border: 2px solid var(--line);
+}
+
+.quest-step + .quest-step::before {
+   content: '›';
+   margin: 0 6px 0 -16px;
+   color: var(--muted);
+}
+
+.quest-step img {
+   width: 20px;
+   height: 20px;
+   object-fit: contain;
+}
+
+.quest-step.done {
+   color: var(--green);
+   border-color: var(--green);
+}
+
+.quest-step.done::after {
+   content: '✓';
+}
+
+/* The current goal flashes its colour, but never disappears. */
+.quest-step.next {
+   color: var(--yellow);
+   border-color: var(--yellow);
+   animation: quest-next 1s step-end infinite;
+}
+
+@keyframes quest-next {
+   50% {
+      color: var(--muted);
+      border-color: var(--line);
+   }
+}
+
+/* Played once on the step that was just completed. */
+.quest-step.just-done {
+   animation: quest-pop 0.9s ease-out;
+}
+
+@keyframes quest-pop {
+   0% {
+      transform: scale(1);
+      background: #000;
+   }
+   20% {
+      transform: scale(1.35);
+      background: var(--green);
+      color: #000;
+      box-shadow: 0 0 18px var(--green);
+   }
+   60% {
+      transform: scale(0.95);
+   }
+   100% {
+      transform: scale(1);
+      background: #000;
+   }
+}
+
+/* ------- BOARD ------- */
 
 #game-interface {
-   background: url('./images/places/city-map.jpg');
-   background-size: cover;
-   width: 100%;
-   text-align: center;
-   border: var(--frame) inset rgba(49, 47, 49);
+   position: relative;
+   margin: 7px;
+   background: url('./images/places/city-map.jpg') center / cover;
+   border: 4px solid var(--pink);
+   box-shadow: 0 0 0 4px #000, 0 0 0 7px var(--cyan), 0 0 24px rgba(255, 61, 240, 0.55);
+}
+
+/* CRT look: scanlines and a dark vignette over the board. */
+#game-interface::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+   pointer-events: none;
+   background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.45));
 }
 
 /* The canvas keeps its 780x415 drawing size and is only scaled for display. */
@@ -303,52 +512,159 @@ input#landing-player-name {
    display: block;
    width: 100%;
    height: auto;
-   margin: auto;
 }
 
-#game-interface #end-game-popup {
+#pause-overlay,
+#end-game-popup {
+   display: flex;
    flex-direction: column;
    justify-content: center;
    align-items: center;
+   text-align: center;
+   font-family: var(--pixel);
+   line-height: 1.6;
+}
+
+#pause-overlay {
+   position: absolute;
+   inset: 0;
+   z-index: 1;
+   font-size: clamp(18px, 4vw, 30px);
+   color: var(--yellow);
+   text-shadow: 3px 3px 0 #000;
+   background: rgba(11, 6, 32, 0.72);
+}
+
+#pause-overlay span {
+   margin-top: 12px;
+   font-size: clamp(8px, 1.6vw, 11px);
+   color: var(--cyan);
+   animation: blink 1.2s step-end infinite;
+}
+
+#end-game-popup {
    width: 100%;
    aspect-ratio: var(--board-ratio);
-   padding: 10px;
-   color: rgba(247, 0, 255, 0.534);
-   text-shadow: rgba(0, 0, 0, 0.822) 5px 5px;
-   font-size: clamp(24px, 6.5vw, 50px);
+   padding: 16px;
+   font-size: clamp(14px, 3.6vw, 28px);
+   color: var(--pink);
+   text-shadow: 3px 3px 0 #000, 0 0 16px rgba(255, 61, 240, 0.8);
+   background: rgba(11, 6, 32, 0.6);
 }
 
-/* ------- REACTIONS GIF SECTION ------- */
+/* ------- DIALOG BOXES ------- */
+
+#game-talks {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 14px;
+   margin-top: 18px;
+}
+
+.dialog-box {
+   display: grid;
+   grid-template-columns: 64px minmax(0, 1fr);
+   gap: 10px;
+   align-items: start;
+   min-height: 92px;
+   padding: 10px;
+   background: var(--panel);
+   border: 3px solid var(--ink);
+   box-shadow: 0 0 0 3px #000, 4px 4px 0 3px var(--pink);
+}
+
+.dialog-box.bot {
+   grid-template-columns: minmax(0, 1fr) 64px;
+   box-shadow: 0 0 0 3px #000, 4px 4px 0 3px var(--cyan);
+}
+
+.dialog-box .picture {
+   width: 64px;
+   height: 64px;
+   object-fit: cover;
+   object-position: top;
+   border: 2px solid var(--ink);
+   background: var(--ink);
+}
+
+.dialog-who {
+   margin-bottom: 6px;
+   text-transform: uppercase;
+   font-family: var(--pixel);
+   font-size: 9px;
+   color: var(--yellow);
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+.dialog-box.bot .dialog-who {
+   color: var(--cyan);
+}
+
+p.talks {
+   font-size: 20px;
+   line-height: 1.05;
+}
+
+p.talks + p.talks {
+   margin-top: 4px;
+}
+
+p.talks:last-child::after {
+   content: ' ▼';
+   color: var(--pink);
+   animation: blink 1s step-end infinite;
+}
+
+/* ------- BOTTOM ROW: controls, reaction GIF, buttons ------- */
 
 #game-gifs {
-   display: flex;
+   display: grid;
+   grid-template-columns: 1fr auto 1fr;
+   grid-template-areas: 'controls tv buttons';
+   gap: 14px;
    align-items: center;
-   justify-content: space-between;
-   gap: 10px;
-   min-height: 140px;
-   width: 100%;
-   border: var(--frame) ridge rgba(56, 56, 56, 0.884);
+   margin-top: 18px;
 }
 
-#game-gifs #gif-reaction {
-   height: 120px;
-   min-width: 0;
-   object-fit: contain;
+.rules,
+#touch-pad {
+   grid-area: controls;
 }
 
 .rules {
-   flex: 1 1 0;
-   text-align: left;
-   color: rgb(44, 44, 44);
+   font-size: 18px;
+   line-height: 1.3;
+   color: var(--muted);
 }
 
-#reset-button {
-   flex: 0 0 auto;
-   min-height: 44px;
-   width: 130px;
-   font-family: 'VT323', monospace;
-   color: whitesmoke;
-   font-size: 17px;
+.tv {
+   grid-area: tv;
+   width: 170px;
+   padding: 4px;
+   background: #000;
+   border: 4px solid #000;
+   outline: 3px solid var(--cyan);
+}
+
+.tv img {
+   display: block;
+   width: 100%;
+   aspect-ratio: 4 / 3;
+   object-fit: cover;
+}
+
+.game-buttons {
+   grid-area: buttons;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 18px;
+}
+
+.game-buttons .pixel-button {
+   width: 120px;
 }
 
 /* ------- TOUCH PAD ------- */
@@ -356,14 +672,14 @@ input#landing-player-name {
 
 #touch-pad {
    display: none;
-   flex: 0 0 auto;
+   justify-self: start;
    grid-template-columns: repeat(3, 44px);
    grid-template-rows: repeat(3, 44px);
    grid-template-areas:
       '. up .'
       'left . right'
       '. down .';
-   gap: 2px;
+   gap: 3px;
    /* The whole pad: no scroll, zoom, selection or callout while a finger is on it. */
    touch-action: none;
    user-select: none;
@@ -372,18 +688,18 @@ input#landing-player-name {
 }
 
 .pad-button {
-   border: 2px solid rgba(255, 255, 255, 0.7);
-   border-radius: 10px;
-   background: rgba(40, 10, 59, 0.55);
-   color: whitesmoke;
-   font-size: 18px;
+   font-size: 16px;
+   color: #000;
+   background: var(--ink);
+   border: 0;
+   box-shadow: inset -3px -3px 0 var(--muted), 0 0 0 2px #000;
    touch-action: none;
-   cursor: pointer;
 }
 
 .pad-button.is-pressed {
-   background: rgb(99, 235, 32);
-   color: rgb(40, 10, 59);
+   color: #000;
+   background: var(--yellow);
+   box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 2px #000, 0 0 10px var(--yellow);
 }
 
 .pad-button:disabled {
@@ -407,41 +723,41 @@ input#landing-player-name {
    }
 }
 
-/* ------- FOOTER ------- */
+/* ------- FOOTER & MUSIC ------- */
 
 #footer {
-   justify-content: flex-end;
+   display: flex;
    flex-wrap: wrap;
-   padding: 0px 20px;
-   min-height: 32px;
-   background-color: black;
-   color: rgb(98, 0, 255);
-   font-size: 13px;
+   justify-content: center;
+   align-items: center;
+   gap: 6px 24px;
+   margin-top: 24px;
+   padding-top: 12px;
+   border-top: 2px solid var(--line);
+   font-size: 18px;
+   color: var(--muted);
 }
 
-#footer ul.list {
-   justify-content: flex-start;
+#footer ul {
+   display: flex;
+   gap: 20px;
    list-style: none;
-}
-
-#footer li.item {
-   margin-left: 30px;
 }
 
 #footer a {
    display: inline-block;
    padding: 6px 0;
-   font-family: 'VT323', monospace;
-   font-size: 15px;
+   color: var(--cyan);
    text-decoration: none;
-   color: inherit;
 }
 
-/* ------- SOUND PANEL ------- */
+#footer a:hover {
+   color: var(--pink);
+}
 
 audio {
    display: block;
-   margin: 8px auto;
+   margin: 10px auto 0;
    width: 100px;
    height: 40px;
    -webkit-appearance: none;
@@ -456,118 +772,180 @@ audio::-webkit-media-controls-toggle-closed-captions-button {
 }
 
 audio::-webkit-media-controls-panel {
-   background-color: rgba(102, 10, 110, 0.486);
+   background-color: rgba(255, 61, 240, 0.35);
 }
 
-/* ------- SMALL SCREENS (phones in portrait) ------- */
+/* =====================================================================
+   SMALL SCREENS (phones in portrait)
+   ===================================================================== */
 
 @media (max-width: 600px) {
    :root {
-      --frame: 3mm;
+      --gap: 8px;
    }
 
-   body {
-      margin-top: 0;
-   }
-
-   /* Landing page: everything, "GOT IT !" included, fits on one phone screen. */
-   #landing-page-instructions {
-      padding: 12px 16px;
-      text-align: left;
+   /* Landing: everything, PRESS START included, fits on one phone screen. */
+   .landing {
+      padding: 6px 4px;
    }
 
    #landing-title {
-      font-size: clamp(32px, 10vw, 40px);
-   }
-
-   #landing-picture {
-      max-height: 100px;
-      margin: 8px;
-      border-width: 6px;
-   }
-
-   input#landing-player-name {
-      width: 240px;
-      height: 34px;
-      margin: 4px 0 12px;
-      font-size: 16px; /* below 16px, iOS zooms into the field */
-   }
-
-   #landing-page-instructions p {
-      font-size: 15px;
-      line-height: 1.15;
+      font-size: clamp(18px, 6.5vw, 24px);
       margin-bottom: 12px;
    }
 
-   #landing-levels {
+   #landing-picture {
+      width: 140px;
+      border-width: 3px;
+      box-shadow: 4px 4px 0 var(--pink);
+      margin-bottom: 12px;
+   }
+
+   /* 15 characters at 16px of pixel font must fit without scrolling inside the field. */
+   input#landing-player-name {
+      width: 280px;
+      padding: 8px 6px;
+      margin-bottom: 10px;
+   }
+
+   #landing-story {
+      font-size: 17px;
+      margin-bottom: 10px;
+   }
+
+   .menu {
+      margin-bottom: 10px;
+   }
+
+   .menu-item {
+      min-height: 32px;
+      font-size: 11px;
+   }
+
+   #header-main h1 {
+      margin: 0 0 8px;
+   }
+
+   #hud {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas:
+         'name time level'
+         'stress stress stress';
       gap: 8px 12px;
-      margin-bottom: 14px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
    }
 
-   #landing-levels .button {
-      min-height: 40px;
-      padding: 4px 8px;
-      font-size: 16px;
+   #hud .hud-item:nth-child(1) { grid-area: name; }
+   #hud .hud-stress { grid-area: stress; display: flex; align-items: center; gap: 10px; }
+   #hud .hud-time { grid-area: time; }
+   #hud .hud-item:nth-child(4) { grid-area: level; }
+
+   .hud-stress .hud-label {
+      margin: 0;
    }
 
-   #landing-button-ok {
-      height: 52px;
-      width: 150px;
+   .hud-stress .meter {
+      flex: 1;
+   }
+
+   .meter i {
+      flex: 1 1 0;
+      height: 12px;
+   }
+
+   .hud-label {
+      font-size: 8px;
       margin-bottom: 4px;
-      font-size: 24px;
+   }
+
+   .hud-value {
+      font-size: 10px;
+   }
+
+   .hud-time .hud-value {
+      font-size: 14px;
+   }
+
+   #quest {
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 8px;
+   }
+
+   .quest-step {
+      padding: 3px 5px;
+      gap: 4px;
+   }
+
+   .quest-step img {
+      width: 16px;
+      height: 16px;
+   }
+
+   #game-interface {
+      margin: 6px;
+      border-width: 3px;
+      box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--cyan), 0 0 14px rgba(255, 61, 240, 0.55);
    }
 
    #game-talks {
-      height: 96px;
-      padding: 4px;
+      gap: 10px;
+      margin-top: 12px;
    }
 
-   #game-talks .picture {
-      border-width: 3px;
-      padding-bottom: 8px;
+   .dialog-box,
+   .dialog-box.bot {
+      grid-template-columns: 1fr;
+      min-height: 70px;
+      padding: 6px;
+      border-width: 2px;
+      box-shadow: 0 0 0 2px #000, 3px 3px 0 2px var(--pink);
    }
 
-   .talks-box p.talks {
-      font-size: 13px;
+   .dialog-box.bot {
+      box-shadow: 0 0 0 2px #000, 3px 3px 0 2px var(--cyan);
    }
 
-   #game-infos p.text-main {
-      min-width: 45%;
-      font-size: 14px;
-      line-height: 26px;
+   /* Portraits shrink to a small badge beside the speaker's name. */
+   .dialog-box .picture {
+      display: none;
    }
 
-   #game-infos b {
-      font-size: 18px;
+   .dialog-who {
+      font-size: 8px;
+   }
+
+   p.talks {
+      font-size: 17px;
    }
 
    #game-gifs {
-      min-height: 0;
-      padding: 6px;
-      gap: 6px;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      margin-top: 14px;
    }
 
-   #game-gifs #gif-reaction {
-      height: 90px;
-      flex: 1 1 0;
+   .tv {
+      width: 100%;
+      max-width: 130px;
+      justify-self: center;
+      outline-width: 2px;
    }
 
-   #game-interface #end-game-popup {
-      text-shadow: rgba(0, 0, 0, 0.822) 2px 2px;
+   .game-buttons {
+      gap: 14px;
    }
 
-   #reset-button {
-      width: 76px;
-      font-size: 15px;
-      line-height: 1.1;
+   .game-buttons .pixel-button {
+      width: 84px;
+      padding: 10px 6px;
+      font-size: 9px;
    }
 
    #footer {
-      justify-content: center;
-   }
-
-   #footer li.item {
-      margin-left: 20px;
+      margin-top: 16px;
+      font-size: 16px;
    }
 }
 
@@ -577,64 +955,88 @@ audio::-webkit-media-controls-panel {
    #header-main {
       display: none;
    }
+
+   #quest {
+      margin-bottom: 6px;
+   }
 }
 
-/* ------- PHONES IN LANDSCAPE ------- */
-/* Not enough height to stack everything: the board and the pad sit side by side,
-   and the board is sized from the screen height so it is never cut off. */
+/* =====================================================================
+   PHONES IN LANDSCAPE
+   Not enough height to stack everything: the board on the left, sized from the
+   screen height so it is never cut off; dialogs and controls on the right.
+   ===================================================================== */
 
 @media (orientation: landscape) and (max-height: 500px) {
    :root {
-      --frame: 3mm;
-      --board-h: calc(100dvh - 120px);
+      --gap: 6px;
+      --board-h: calc(100dvh - 104px);
    }
 
    body {
-      margin-top: 0;
+      max-width: none;
    }
 
-   #header-main {
+   #header-main,
+   .tv {
       display: none;
    }
 
    #wrap-main {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(200px, 1fr);
+      grid-template-rows: auto auto 1fr auto;
       grid-template-areas:
-         'talks gifs'
-         'infos gifs'
-         'board gifs';
+         'hud    talks'
+         'quest  talks'
+         'board  talks'
+         'board  gifs';
+      column-gap: 14px;
+      align-items: start;
    }
 
-   #game-talks {
-      grid-area: talks;
-      height: 60px;
-      padding: 3px;
+   #hud {
+      grid-area: hud;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 12px;
+      padding: 5px 10px;
+      margin-bottom: 4px;
    }
 
-   #game-talks .picture {
-      border-width: 2px;
-      padding-bottom: 4px;
+   .hud-label {
+      font-size: 7px;
+      margin-bottom: 3px;
    }
 
-   #game-infos {
-      grid-area: infos;
+   .hud-value {
+      font-size: 9px;
    }
 
-   #game-infos p.text-main {
-      line-height: 26px;
-      font-size: 13px;
+   .hud-time .hud-value {
+      font-size: 12px;
    }
 
-   #game-infos b {
-      font-size: 16px;
+   .meter i {
+      height: 10px;
+   }
+
+   #quest {
+      grid-area: quest;
+      font-size: 7px;
+      margin-bottom: 4px;
+   }
+
+   .quest-step img {
+      width: 14px;
+      height: 14px;
    }
 
    #game-interface {
       grid-area: board;
       justify-self: center;
-      width: auto;
-      max-width: 100%;
+      margin: 5px;
+      border-width: 3px;
+      box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--cyan);
    }
 
    #game-interface canvas {
@@ -643,30 +1045,67 @@ audio::-webkit-media-controls-panel {
       max-width: 100%;
    }
 
-   #game-interface #end-game-popup {
+   #end-game-popup {
       width: auto;
       height: var(--board-h);
-      font-size: 28px;
+   }
+
+   /* Right column: both dialogs, then pad and buttons side by side. */
+   #game-talks {
+      grid-area: talks;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 0;
+      align-self: start;
+   }
+
+   .dialog-box,
+   .dialog-box.bot {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      padding: 5px 6px;
+      border-width: 2px;
+   }
+
+   .dialog-box .picture {
+      display: none;
+   }
+
+   .dialog-who {
+      font-size: 7px;
+      margin-bottom: 3px;
+   }
+
+   p.talks {
+      font-size: 15px;
    }
 
    #game-gifs {
       grid-area: gifs;
-      flex-direction: column;
-      justify-content: space-around;
-      width: auto;
-      min-height: 0;
-      padding: 6px;
+      align-self: end;
+      grid-template-columns: auto auto;
+      grid-template-areas: 'controls buttons';
+      justify-content: space-between;
+      margin: 0;
    }
 
-   #game-gifs #gif-reaction {
-      height: 70px;
+   .game-buttons {
+      gap: 14px;
    }
 
-   #reset-button {
-      width: 100px;
+   .game-buttons .pixel-button {
+      width: 84px;
+      padding: 8px 6px;
+      font-size: 9px;
+      min-height: 38px;
    }
 
    .rules {
+      font-size: 14px;
+   }
+
+   #footer,
+   audio {
       display: none;
    }
 }

@@ -12,6 +12,20 @@ export function stopMusic() {
 	audio.pause();
 }
 
+// Pause the game -> pause the music, but only restart it if it was playing before:
+// the player may have muted it with the controls.
+let resumeAfterPause = false;
+
+export function pauseMusic() {
+	resumeAfterPause = !audio.paused;
+	audio.pause();
+}
+
+export function resumeMusic() {
+	if (resumeAfterPause) play();
+	resumeAfterPause = false;
+}
+
 export function playOnce(src) {
 	audio.pause();
 	audio.loop = false;
