@@ -51,6 +51,8 @@ Press Start 2P for titles, numbers and buttons, and VT323 for reading text.
 - Each reached place plays a burst on the map (neon shock rings, pixel sparks, "UNI CLEAR!"),
   its quest step pops, and it then stays faded with a green check badge.
   Reaching home plays the burst before the win screen.
+- The player's name is remembered in the browser (localStorage), so RESET or a new visit
+  does not ask for it again. Emptying the field forgets it.
 - Pause with the PAUSE button, P or Escape: the clock, bots and music stop.
   The game also pauses by itself when the tab or the app is left (on a phone, for example).
 

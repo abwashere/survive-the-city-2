@@ -34,8 +34,41 @@ function onMenuKey(event) {
 	next.focus();
 }
 
+/* ---------- REMEMBERED NAME ---------- */
+// Kept in this browser only (localStorage), so RESET or a new visit does not ask again.
+// Storage can be unavailable (private browsing, blocked site data): the game then just
+// works without remembering. The stored value is filtered again when read back, and only
+// ever written into the field's value or textContent, never parsed as HTML.
+
+const NAME_KEY = "survive-the-city-2:player-name";
+
+function loadSavedName() {
+	try {
+		return localStorage.getItem(NAME_KEY) ?? "";
+	} catch {
+		return "";
+	}
+}
+
+function saveName(raw) {
+	try {
+		if (raw.trim()) localStorage.setItem(NAME_KEY, sanitizeName(raw));
+		else localStorage.removeItem(NAME_KEY); // field emptied: forget the name
+	} catch {
+		// Not saved: the player types it again next time.
+	}
+}
+
 function updateName() {
 	ui.setPlayerNames(sanitizeName(nameInput.value));
+	saveName(nameInput.value);
+}
+
+function restoreName() {
+	const saved = loadSavedName();
+	if (!saved) return;
+	nameInput.value = sanitizeName(saved);
+	ui.setPlayerNames(nameInput.value);
 }
 
 async function loadSprites() {
@@ -59,6 +92,7 @@ async function startGame() {
 
 	const name = sanitizeName(nameInput.value);
 	ui.setPlayerNames(name);
+	saveName(nameInput.value);
 	startMusic(); // inside the click handler, so the browser allows it
 
 	let images;
@@ -117,3 +151,4 @@ startButton.addEventListener("click", startGame);
 resetButton.addEventListener("click", () => window.location.reload());
 
 selectLevel(DEFAULT_LEVEL);
+restoreName();
