@@ -53,7 +53,13 @@ function onPadUp(event) {
 	event.currentTarget.classList.remove("is-pressed");
 }
 
-const preventMenu = (event) => event.preventDefault(); // long press opens a menu on mobile
+// Long press opens a menu on mobile; on iOS it also starts text selection with a magnifier.
+// Pointer events cannot stop those: only cancelling the touch events themselves does.
+const preventMenu = (event) => event.preventDefault();
+const preventTouch = (event) => {
+	if (event.cancelable) event.preventDefault();
+};
+const TOUCH_EVENTS = ["touchstart", "touchmove", "touchend"];
 
 function releaseAll() {
 	heldKeys.clear();
@@ -73,6 +79,9 @@ export function startListening() {
 		btn.addEventListener("pointercancel", onPadUp);
 		btn.addEventListener("lostpointercapture", onPadUp);
 		btn.addEventListener("contextmenu", preventMenu);
+		TOUCH_EVENTS.forEach((type) =>
+			btn.addEventListener(type, preventTouch, { passive: false })
+		);
 	});
 }
 
@@ -88,6 +97,7 @@ export function stopListening() {
 		btn.removeEventListener("pointercancel", onPadUp);
 		btn.removeEventListener("lostpointercapture", onPadUp);
 		btn.removeEventListener("contextmenu", preventMenu);
+		TOUCH_EVENTS.forEach((type) => btn.removeEventListener(type, preventTouch));
 		btn.disabled = true;
 	});
 }
