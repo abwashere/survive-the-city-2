@@ -58,8 +58,6 @@ body {
       rgba(134, 34, 195, 1) 0%,
       rgba(22, 16, 2, 1) 100%
    );
-   border: grey 2px solid;
-   border-radius: 30px 30px 0px 0px;
 }
 
 img {
@@ -113,7 +111,6 @@ body.cleaned {
    min-height: 100vh;
    min-height: 100dvh;
    max-width: 700px;
-   border: none;
 }
 
 #landing-page-instructions {
@@ -471,8 +468,6 @@ audio::-webkit-media-controls-panel {
 
    body {
       margin-top: 0;
-      border-width: 0;
-      border-radius: 0;
    }
 
    /* Landing page: everything, "GOT IT !" included, fits on one phone screen. */
@@ -596,8 +591,6 @@ audio::-webkit-media-controls-panel {
 
    body {
       margin-top: 0;
-      border-width: 0;
-      border-radius: 0;
    }
 
    #header-main {
