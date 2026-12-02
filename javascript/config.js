@@ -9,8 +9,6 @@ export const SPRITE_SIZE = 70;
 export const HIT_DISTANCE = 30;
 export const PLACE_REACH = 35;
 
-export const GAME_DURATION = 90; // seconds
-export const MAX_STRESS = 100;
 export const LOW_TIME_WARNING = 15; // seconds
 export const INVULNERABILITY_MS = 1300;
 
@@ -18,19 +16,27 @@ export const INVULNERABILITY_MS = 1300;
 export const PLAYER_SPEED = 210;
 
 // The original moved bots N px per frame at 60 fps: speeds below are N * 60 px/s.
+// duration: seconds to finish the day. maxStress: stress that triggers the breakdown.
+// (Version 1 gave 90 s and 100 stress at every level, which made it too hard.)
 export const LEVELS = Object.freeze({
 	chill: Object.freeze({
 		label: "CHILL",
+		duration: 150,
+		maxStress: 200,
 		exLovers: { amount: 2, speed: 120 },
 		mothersInLaw: { amount: 1, speed: 300 },
 	}),
 	challenging: Object.freeze({
 		label: "CHALLENGING",
+		duration: 120,
+		maxStress: 160,
 		exLovers: { amount: 3, speed: 180 },
 		mothersInLaw: { amount: 1, speed: 360 },
 	}),
 	hard: Object.freeze({
 		label: "HAAAARD",
+		duration: 100,
+		maxStress: 130,
 		exLovers: { amount: 4, speed: 180 },
 		mothersInLaw: { amount: 2, speed: 360 },
 	}),

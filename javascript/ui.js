@@ -1,7 +1,7 @@
 // All DOM writes go through here. Text is always set with textContent, never innerHTML,
 // so nothing typed by the player (or anything else) can ever be parsed as HTML.
 
-import { ASSETS, MAX_STRESS } from "./config.js";
+import { ASSETS } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -71,18 +71,21 @@ export const setBotPicture = (src) => {
 	els.botPicture.src = src;
 };
 
-export function setPlayerMood(stress) {
+// Thresholds are shares of the level's stress limit (10 %, 40 %, 80 %, as in version 1).
+export function setPlayerMood({ stress, maxStress }) {
 	const { normal, mad, stressed, escaping } = ASSETS.playerMoods;
+	const ratio = stress / maxStress;
 	let src = escaping;
-	if (stress <= 10) src = normal;
-	else if (stress <= 40) src = mad;
-	else if (stress <= 80) src = stressed;
+	if (ratio <= 0.1) src = normal;
+	else if (ratio <= 0.4) src = mad;
+	else if (ratio <= 0.8) src = stressed;
 	els.playerPicture.src = src;
 }
 
-export function updateStats(secondsLeft, stress) {
+export function updateStats(secondsLeft, { stress, maxStress }) {
 	els.time.textContent = String(Math.max(0, Math.ceil(secondsLeft)));
-	els.stress.textContent = stress >= MAX_STRESS ? "I CAN'T !" : String(stress);
+	els.stress.textContent =
+		stress >= maxStress ? "I CAN'T !" : `${stress} / ${maxStress}`;
 }
 
 export function showEndScreen(lines, gif) {

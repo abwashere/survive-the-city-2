@@ -1,12 +1,10 @@
 import {
 	ASSETS,
 	CANVAS,
-	GAME_DURATION,
 	HIT_DISTANCE,
 	INVULNERABILITY_MS,
 	LEVELS,
 	LOW_TIME_WARNING,
-	MAX_STRESS,
 	PLACE_REACH,
 } from "./config.js";
 import { isClose, pick } from "./utils.js";
@@ -16,7 +14,7 @@ import {
 	MotherInLaw,
 	spawnBots,
 	createPlaces,
-	drawSprite,
+	drawPlace,
 } from "./entities.js";
 import * as ui from "./ui.js";
 import * as input from "./input.js";
@@ -43,14 +41,14 @@ export class Game {
 		canvas.height = CANVAS.height;
 
 		const level = LEVELS[levelKey] ?? LEVELS.chill;
-		this.player = new Player(name, images.player);
+		this.player = new Player(name, images.player, level.maxStress);
 		this.places = createPlaces(images);
 		this.bots = [
 			...spawnBots(ExLover, level.exLovers, images.exLover),
 			...spawnBots(MotherInLaw, level.mothersInLaw, images.motherInLaw),
 		];
 
-		this.timeLeft = GAME_DURATION;
+		this.timeLeft = level.duration;
 		this.elapsed = 0;
 		this.status = "ready"; // ready -> playing -> won | lost
 		this.frameId = 0;
@@ -63,7 +61,7 @@ export class Game {
 		if (this.status !== "ready") return;
 		this.status = "playing";
 		input.startListening();
-		ui.updateStats(this.timeLeft, this.player.stress);
+		ui.updateStats(this.timeLeft, this.player);
 		this.render();
 		this.frameId = requestAnimationFrame(this.tick);
 	}
@@ -93,14 +91,14 @@ export class Game {
 		this.checkProgress();
 		if (this.status !== "playing") return;
 
-		if (this.player.stress >= MAX_STRESS) return this.lose("stress");
+		if (this.player.stress >= this.player.maxStress) return this.lose("stress");
 		if (this.timeLeft <= 0) return this.lose("time");
 		if (this.timeLeft < LOW_TIME_WARNING && !this.warnedLowTime) {
 			this.warnedLowTime = true;
 			ui.playerSays("Oh sh*t !");
 		}
 
-		ui.updateStats(this.timeLeft, this.player.stress);
+		ui.updateStats(this.timeLeft, this.player);
 	}
 
 	checkEncounters() {
@@ -115,10 +113,10 @@ export class Game {
 		player.addStress(bot.stress);
 		this.timeLeft -= bot.timeCost;
 
-		ui.setPlayerMood(player.stress);
+		ui.setPlayerMood(player);
 		ui.showGif(pick(ASSETS.gifs.shady));
 		bot.meet(player);
-		if (player.stress >= MAX_STRESS) ui.playerSays("I CAN'T !");
+		if (player.stress >= player.maxStress) ui.playerSays("I CAN'T !");
 	}
 
 	checkProgress() {
@@ -127,6 +125,7 @@ export class Game {
 			return;
 		}
 		this.player.accomplishment += 1;
+		this.places[step.place].done = true;
 		ui.playerSays(step.line);
 		if (step.gif) ui.showGif(step.gif);
 		if (this.player.accomplishment === STEPS.length) this.win();
@@ -135,7 +134,7 @@ export class Game {
 	render() {
 		const { ctx } = this;
 		ctx.clearRect(0, 0, CANVAS.width, CANVAS.height);
-		Object.values(this.places).forEach((p) => drawSprite(ctx, p.img, p.x, p.y));
+		Object.values(this.places).forEach((place) => drawPlace(ctx, place));
 		this.bots.forEach((bot) => bot.draw(ctx));
 		this.player.draw(ctx);
 	}
@@ -144,7 +143,7 @@ export class Game {
 		this.status = status;
 		cancelAnimationFrame(this.frameId);
 		input.stopListening();
-		ui.updateStats(this.timeLeft, this.player.stress);
+		ui.updateStats(this.timeLeft, this.player);
 	}
 
 	win() {

@@ -2,7 +2,6 @@ import {
 	CANVAS,
 	SPRITE_SIZE,
 	PLAYER_SPEED,
-	MAX_STRESS,
 	ASSETS,
 } from "./config.js";
 import { clamp, pick, randomBetween, distanceBetween } from "./utils.js";
@@ -19,13 +18,49 @@ export function drawSprite(ctx, img, x, y) {
 	ctx.drawImage(img, x + (SPRITE_SIZE - w) / 2, y + (SPRITE_SIZE - h) / 2, w, h);
 }
 
+// A reached place stays on the map, faded, with a green check badge on its corner.
+export function drawPlace(ctx, place) {
+	if (!place.done) {
+		drawSprite(ctx, place.img, place.x, place.y);
+		return;
+	}
+
+	ctx.save();
+	ctx.globalAlpha = 0.45;
+	drawSprite(ctx, place.img, place.x, place.y);
+	ctx.restore();
+
+	const r = 15;
+	const cx = place.x + SPRITE_SIZE - r;
+	const cy = place.y + r;
+	ctx.save();
+	ctx.beginPath();
+	ctx.arc(cx, cy, r, 0, Math.PI * 2);
+	ctx.fillStyle = "rgb(40, 170, 60)";
+	ctx.fill();
+	ctx.lineWidth = 3;
+	ctx.strokeStyle = "white";
+	ctx.stroke();
+
+	ctx.beginPath();
+	ctx.moveTo(cx - 7, cy);
+	ctx.lineTo(cx - 2, cy + 6);
+	ctx.lineTo(cx + 8, cy - 6);
+	ctx.lineWidth = 4;
+	ctx.lineCap = "round";
+	ctx.lineJoin = "round";
+	ctx.stroke();
+	ctx.restore();
+}
+
 /* ---------- PLAYER ---------- */
 
 export const PLAYER_START = Object.freeze({ x: 100, y: 90 });
 
 export class Player {
-	constructor(name, img) {
+	constructor(name, img, maxStress) {
 		this.name = name;
+		this.maxStress = maxStress;
 		this.img = img;
 		this.x = PLAYER_START.x;
 		this.y = PLAYER_START.y;
@@ -40,7 +75,7 @@ export class Player {
 	}
 
 	addStress(amount) {
-		this.stress = clamp(this.stress + amount, 0, MAX_STRESS);
+		this.stress = clamp(this.stress + amount, 0, this.maxStress);
 	}
 
 	answerTo(bot) {

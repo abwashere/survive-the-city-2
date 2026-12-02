@@ -10,10 +10,11 @@ Built with HTML, CSS and vanilla JavaScript (ES modules, canvas). No dependencie
 
 ## Play locally
 
-ES modules do not load from `file://`, so serve the folder:
+ES modules do not load from `file://`, so serve the folder with the included dev server
+(plain `python3 -m http.server` works too, but browsers then cache old files after an edit):
 
 ```bash
-python3 -m http.server 8642 --bind 127.0.0.1
+python3 dev-server.py
 ```
 
 Then open http://localhost:8642.
@@ -21,9 +22,20 @@ Then open http://localhost:8642.
 Controls: **Z Q S D** (AZERTY), **W A S D** (QWERTY) or the **arrow keys**. Keys can be held down.
 On touch screens, an on-screen pad appears under the board (or beside it, with the phone in landscape).
 
-To try it on a phone on the same Wi-Fi, serve on all interfaces (`--bind 0.0.0.0`) and open `http://<your-computer-ip>:8642`.
+To try it on a phone on the same Wi-Fi, run `python3 dev-server.py --lan` and open `http://<your-computer-ip>:8642` (`ipconfig getifaddr en0` gives the IP on a Mac).
 
 ## What changed since version 1
+
+### Gameplay
+
+| Level | Time | Stress limit | Version 1 |
+| --- | --- | --- | --- |
+| CHILL | 150 s | 200 | 90 s, 100 |
+| CHALLENGING | 120 s | 160 | 90 s, 100 |
+| HAAAARD | 100 s | 130 | 90 s, 100 |
+
+- The stress counter shows the level's limit (`40 / 200`), and the heroine's face changes at the same share of it as before.
+- A reached place stays on the map, faded, with a green check mark.
 
 ### Bugs fixed
 
