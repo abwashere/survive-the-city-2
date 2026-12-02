@@ -3,7 +3,27 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Survice the city</title>
+		<!--
+			Only this site's own files may run or load, except the two Google Fonts hosts.
+			No inline script, no eval, no plugin, no form submission, no <base> hijacking.
+			Headers that a <meta> tag cannot set (frame-ancestors, nosniff…) are in _headers.
+		-->
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+		/>
+		<meta name="referrer" content="strict-origin-when-cross-origin" />
+		<meta
+			name="description"
+			content="Survive The City 2: get through your day without meeting your ex or your mother-in-law."
+		/>
+		<title>Survive The City 2</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&family=VT323&display=swap"
+		/>
 		<link rel="stylesheet" href="style.css" />
 		<link
 			rel="apple-touch-icon"
@@ -23,101 +43,127 @@
 			href="./images/favicon/favicon-16x16.png"
 		/>
 		<link rel="manifest" href="./images/favicon/site.webmanifest" />
-		<meta http-equiv="X-UA-Compatible" content="ie=edge" />
 		<script src="./javascript/app.js" type="module"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.0-2/js/all.min.js"></script>
 	</head>
 	<body class="cleaned">
-		<div id="landing-page-instructions" class="flex">
-			<h1 id="landing-title">Survive The City</h1>
+		<main id="landing-page-instructions" class="flex">
+			<h1 id="landing-title">Survive The City 2</h1>
 			<img
 				id="landing-picture"
 				src="./images/pic-tiffany.jpg"
-				alt="picture player"
+				alt="The heroine of the game"
 			/>
+			<label for="landing-player-name" class="visually-hidden">Your name</label>
 			<input
 				type="text"
 				name="your-name"
 				id="landing-player-name"
 				placeholder="ENTER YOUR NAME PLAYER"
 				maxlength="15"
+				autocomplete="off"
+				spellcheck="false"
 			/>
 			<p id="landing-story">
 				<i class="player-name">JANE DOE</i> is a young woman simply trying to
 				have a nice day. To achieve this, she needs to go to school first, then
 				go to her job, and go back home. <br />
 				<br />
-				On her way, she might meet some people she definitly does not want to
+				On her way, she might meet some people she definitely does not want to
 				deal with. <br />
 				Do your best to <b>avoid them</b> because they will stress the hell out
 				of her ! <br />
 				<br />
 				SELECT YOUR LEVEL NOW !
 			</p>
-			<div id="landing-levels" class="flex">
-				<button class="button level" id="level1">CHILL</button>
-				<button class="button level" id="level2">CHALLENGING</button>
-				<button class="button level" id="level3">HAAAARD</button>
+			<div id="landing-levels" class="flex" role="group" aria-label="Difficulty">
+				<button type="button" class="button level" data-level="chill" aria-pressed="true">
+					CHILL
+				</button>
+				<button type="button" class="button level" data-level="challenging" aria-pressed="false">
+					CHALLENGING
+				</button>
+				<button type="button" class="button level" data-level="hard" aria-pressed="false">
+					HAAAARD
+				</button>
 			</div>
-			<button class="button" id="landing-button-ok">GOT IT !</button>
-		</div>
+			<button type="button" class="button" id="landing-button-ok">GOT IT !</button>
+			<p id="start-error" role="alert" hidden>
+				The game could not load. Check your connection and try again.
+			</p>
+		</main>
 
-		<header class="invisible" id="header-main">
-			<h1>Survive the city</h1>
+		<header id="header-main" hidden>
+			<h1>Survive The City 2</h1>
 		</header>
 
-		<div class="invisible" id="wrap-main">
+		<div id="wrap-main" hidden>
 			<div id="game-talks" class="flex">
 				<div id="player-talks" class="talks-box flex">
 					<img
 						class="picture"
 						id="picture-player"
 						src="./images/pic-tiffany-normal-100.png"
-						alt="pic of player"
+						alt="Player's mood"
 					/>
-					<div id="player-answers"></div>
+					<div id="player-answers" aria-live="polite"></div>
 				</div>
 
 				<div id="bot-talks" class="talks-box flex">
-					<div id="bot-speech"></div>
+					<div id="bot-speech" aria-live="polite"></div>
 					<img
 						class="picture"
 						id="picture-bot"
-						alt="bots pics"
-						src="https://img.icons8.com/ios-filled/50/000000/decision.png"
+						alt="The person you just met"
+						src="./images/bots-pictures/unknown.svg"
 					/>
 				</div>
 			</div>
 
 			<div id="game-infos" class="flex">
-				<p class="text-main">PLAYER: <i class="player-name">You</i></p>
+				<p class="text-main">PLAYER: <i class="player-name">JANE DOE</i></p>
 				<p class="text-main">
-					<i class="fas fa-hourglass-half"></i> TIME LEFT
+					<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+						<path
+							fill="currentColor"
+							d="M3 1h10v2c0 2.2-1.6 3.9-3.4 5C11.4 9.1 13 10.8 13 13v2H3v-2c0-2.2 1.6-3.9 3.4-5C4.6 6.9 3 5.2 3 3V1zm2 2c0 1.6 1.4 2.9 3 3.8 1.6-.9 3-2.2 3-3.8H5zm3 6.2C6.4 10.1 5 11.4 5 13h6c0-1.6-1.4-2.9-3-3.8z"
+						/>
+					</svg>
+					TIME LEFT
 					<b id="time"></b>
 				</p>
 				<p class="text-main">
-					<i class="fas fa-heartbeat"></i> STRESS
-					<b id="stress"> </b>
+					<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+						<path
+							fill="currentColor"
+							d="M8 14.5S1 10.3 1 5.6C1 3.6 2.6 2 4.5 2 6 2 7.3 2.9 8 4.1 8.7 2.9 10 2 11.5 2 13.4 2 15 3.6 15 5.6c0 4.7-7 8.9-7 8.9z"
+						/>
+					</svg>
+					STRESS
+					<b id="stress"></b>
 				</p>
 				<p class="text-main">DIFFICULTY <b id="level-display">CHILL</b></p>
 			</div>
 
 			<div id="game-interface">
-				<canvas id="canvas" width="" height=""></canvas>
+				<canvas id="canvas" width="780" height="415">
+					The game board. Move with Z Q S D, W A S D or the arrow keys.
+				</canvas>
+				<p class="flex" id="end-game-popup" role="status" hidden></p>
 			</div>
 
 			<div id="game-gifs">
 				<p class="rules">
-					<b>Z</b> key : move up <br />
-					<b>S</b> key : move down <br />
-					<b>Q</b> key : move left <br />
-					<b>D</b> key : move right <br />
+					<b>Z</b> / <b>W</b> / <b>↑</b> : move up <br />
+					<b>S</b> / <b>↓</b> : move down <br />
+					<b>Q</b> / <b>A</b> / <b>←</b> : move left <br />
+					<b>D</b> / <b>→</b> : move right <br />
 				</p>
 				<img
 					id="gif-reaction"
 					src="./images/reactions-gif/gif-you-got-this.gif"
+					alt="Reaction GIF"
 				/>
-				<button class="button" id="reset-button">RESET GAME</button>
+				<button type="button" class="button" id="reset-button">RESET GAME</button>
 			</div>
 		</div>
 
@@ -125,22 +171,27 @@
 			<p class="footer-text"><b>created by Audrey Belson</b></p>
 			<ul class="list flex">
 				<li class="item">
-					<a href="https://github.com/abWasHere" class="link" target="_blank"
-						><i class="fab fa-github"></i
-					></a>
+					<a
+						href="https://github.com/abWasHere"
+						class="link"
+						target="_blank"
+						rel="noopener noreferrer"
+						>GitHub</a
+					>
 				</li>
 				<li class="item">
 					<a
 						href="https://www.linkedin.com/in/audrey-belson-28382958/"
 						class="link"
 						target="_blank"
-						><i class="fab fa-linkedin-in"></i
-					></a>
+						rel="noopener noreferrer"
+						>LinkedIn</a
+					>
 				</li>
 			</ul>
 		</footer>
-		<audio id="audio" autoplay controls loop controlsList="nodownload">
-			<source src="./audio/theme-song.mp3" type="audio/mp3" />
+		<audio id="audio" controls loop controlslist="nodownload" aria-label="Music">
+			<source src="./audio/theme-song.mp3" type="audio/mpeg" />
 			<source src="./audio/theme-song.ogg" type="audio/ogg" />
 		</audio>
 	</body>
